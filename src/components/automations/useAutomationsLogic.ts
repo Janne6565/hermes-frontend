@@ -6,7 +6,7 @@ import {
   useTestAutomation,
   useUpdateAutomation,
 } from '@/api/queries';
-import type { Automation, AutomationAlert } from '@/api/types';
+import type { Automation, AutomationAlert, AutomationTriggerType } from '@/api/types';
 
 const WEBHOOK_PATTERN = /^https?:\/\/\S+$/;
 
@@ -27,26 +27,39 @@ export function useAutomationsLogic() {
   // One form for both new and edit: `editingId` decides which mutation the submit button runs.
   const [editingId, setEditingId] = useState<string | undefined>();
   const [name, setName] = useState('');
+  const [triggerType, setTriggerType] = useState<AutomationTriggerType>('ai');
   const [trigger, setTrigger] = useState('');
+  const [senderPattern, setSenderPattern] = useState('');
+  const [subjectPattern, setSubjectPattern] = useState('');
+  const [includeContent, setIncludeContent] = useState(false);
   const [alert, setAlert] = useState<AutomationAlert>('direct');
   const [webhookUrl, setWebhookUrl] = useState('');
   const [showFormatError, setShowFormatError] = useState(false);
 
   const all = useMemo(() => automations.data?.automations ?? [], [automations.data]);
   const limit = automations.data?.limit ?? 25;
-  const enabledCount = all.filter((automation) => automation.enabled).length;
+  // Rules never reach the model, so only AI triggers count towards the limit.
+  const enabledCount = all.filter((a) => a.enabled && a.triggerType === 'ai').length;
 
   const webhook = webhookUrl.trim();
   const webhookValid = webhook === '' || WEBHOOK_PATTERN.test(webhook);
   const hasAction = alert !== 'none' || webhook !== '';
 
   // Completeness gates the button; format errors surface on submit, never as a dead button.
-  const canSubmit = name.trim().length > 0 && trigger.trim().length > 0 && hasAction;
+  const hasTrigger =
+    triggerType === 'ai'
+      ? trigger.trim() !== ''
+      : senderPattern.trim() !== '' || subjectPattern.trim() !== '';
+  const canSubmit = name.trim().length > 0 && hasTrigger && hasAction;
 
   const reset = () => {
     setEditingId(undefined);
     setName('');
+    setTriggerType('ai');
     setTrigger('');
+    setSenderPattern('');
+    setSubjectPattern('');
+    setIncludeContent(false);
     setAlert('direct');
     setWebhookUrl('');
     setShowFormatError(false);
@@ -60,7 +73,11 @@ export function useAutomationsLogic() {
     setShowFormatError(false);
     setEditingId(automation.id);
     setName(automation.name);
-    setTrigger(automation.trigger);
+    setTriggerType(automation.triggerType);
+    setTrigger(automation.trigger ?? '');
+    setSenderPattern(automation.senderPattern ?? '');
+    setSubjectPattern(automation.subjectPattern ?? '');
+    setIncludeContent(automation.includeContent);
     setAlert(automation.alert);
     setWebhookUrl(automation.webhookUrl ?? '');
   };
@@ -72,7 +89,16 @@ export function useAutomationsLogic() {
       return;
     }
     setShowFormatError(false);
-    const request = { name: name.trim(), trigger: trigger.trim(), alert, webhookUrl: webhook };
+    const request = {
+      name: name.trim(),
+      triggerType,
+      trigger: trigger.trim(),
+      senderPattern: senderPattern.trim(),
+      subjectPattern: subjectPattern.trim(),
+      alert,
+      webhookUrl: webhook,
+      includeContent,
+    };
     if (editingId) {
       update.mutate({ id: editingId, ...request }, { onSuccess: reset });
     } else {
@@ -91,13 +117,21 @@ export function useAutomationsLogic() {
     runs: automations.data?.recentRuns ?? [],
     limit,
     enabledCount,
-    atLimit: enabledCount >= limit,
+    atLimit: triggerType === 'ai' && enabledCount >= limit,
     form: {
       editingId,
       name,
       setName,
+      triggerType,
+      setTriggerType,
       trigger,
       setTrigger,
+      senderPattern,
+      setSenderPattern,
+      subjectPattern,
+      setSubjectPattern,
+      includeContent,
+      setIncludeContent,
       alert,
       setAlert,
       webhookUrl,

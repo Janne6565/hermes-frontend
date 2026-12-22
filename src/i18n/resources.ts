@@ -191,7 +191,7 @@ const enCommon = {
   },
   automations: {
     title: 'Automations',
-    subtitle: '{{enabled}} of {{limit}} enabled · judged by the classifier on every new mail',
+    subtitle: '{{enabled}} of {{limit}} AI triggers enabled · checked on every new mail',
     automation: 'Automation',
     actions: 'Actions',
     fired: 'Fired',
@@ -211,6 +211,15 @@ const enCommon = {
     name: 'Name',
     namePlaceholder: 'AWS pricing',
     trigger: 'Trigger',
+    triggerType: 'Matched by',
+    triggerTypeLabel: { ai: 'AI', rule: 'fixed rule' },
+    senderPattern: 'Sender',
+    subjectPattern: 'Subject',
+    subjectPlaceholder: '*invoice*',
+    ruleHint:
+      '* stands for anything. Leave a field empty to accept any value; if both are filled, both must match.',
+    includeContent: 'Also send the text excerpt and attachments',
+    nextRetry: 'next try {{time}}',
     triggerPlaceholder: 'Any mail about AWS pricing, billing or cost changes',
     triggerHint:
       'Plain language. The classifier checks it against every new mail — be as specific as you would be to a person.',
@@ -227,14 +236,14 @@ const enCommon = {
     },
     webhook: 'Webhook',
     webhookHint:
-      'Optional. Receives a JSON POST with sender, subject and summary — never the body.',
+      'Optional. Receives a JSON POST with sender, subject and summary. Failed calls are retried for about two days.',
     webhookInvalid: 'Must be an http:// or https:// URL.',
     webhookTo: 'webhook → {{host}}',
     needsAction: 'Pick an alert or add a webhook — otherwise it would fire and do nothing.',
     create: 'Create automation',
     conflict: 'That name is taken, or the enabled limit is reached.',
     failed: 'Could not save the automation.',
-    limitReached: 'At most {{limit}} automations can be enabled at once.',
+    limitReached: 'At most {{limit}} AI automations can be enabled at once.',
     recentRuns: 'Recent runs',
     noRuns: 'Nothing has fired yet.',
     testRun: 'test run',
@@ -249,7 +258,7 @@ const enCommon = {
     },
     howTitle: 'How it works',
     howBody:
-      'Enabled triggers ride along on the classification every new mail already gets, so they cost no extra model call. A match runs the actions on top of the triage — it never changes a mail’s priority. Only mail arriving after an automation is created is checked; shadow mode holds every push.',
+      'Fixed rules are checked without AI. AI triggers ride along on the classification every new mail already gets, so they cost no extra model call. A match runs the actions on top of the triage — it never changes a mail’s priority. Only mail arriving after an automation is created is checked; shadow mode holds every push.',
   },
   categories: {
     title: 'Categories',
@@ -632,7 +641,7 @@ const deCommon: CommonSchema = {
   },
   automations: {
     title: 'Automationen',
-    subtitle: '{{enabled}} von {{limit}} aktiv · vom Classifier bei jeder neuen Mail geprüft',
+    subtitle: '{{enabled}} von {{limit}} KI-Auslösern aktiv · bei jeder neuen Mail geprüft',
     automation: 'Automation',
     actions: 'Aktionen',
     fired: 'Ausgelöst',
@@ -652,6 +661,15 @@ const deCommon: CommonSchema = {
     name: 'Name',
     namePlaceholder: 'AWS-Preise',
     trigger: 'Auslöser',
+    triggerType: 'Erkennung',
+    triggerTypeLabel: { ai: 'KI', rule: 'feste Regel' },
+    senderPattern: 'Absender',
+    subjectPattern: 'Betreff',
+    subjectPlaceholder: '*Rechnung*',
+    ruleHint:
+      '* steht für beliebigen Text. Ein leeres Feld akzeptiert alles; sind beide ausgefüllt, müssen beide passen.',
+    includeContent: 'Textauszug und Anhänge mitschicken',
+    nextRetry: 'nächster Versuch {{time}}',
     triggerPlaceholder: 'Jede Mail zu AWS-Preisen, Abrechnung oder Kostenänderungen',
     triggerHint:
       'In normaler Sprache. Der Classifier prüft ihn bei jeder neuen Mail — so genau formulieren wie für einen Menschen.',
@@ -668,7 +686,7 @@ const deCommon: CommonSchema = {
     },
     webhook: 'Webhook',
     webhookHint:
-      'Optional. Erhält einen JSON-POST mit Absender, Betreff und Zusammenfassung — nie den Inhalt.',
+      'Optional. Erhält einen JSON-POST mit Absender, Betreff und Zusammenfassung. Fehlgeschlagene Aufrufe werden etwa zwei Tage lang wiederholt.',
     webhookInvalid: 'Muss eine http://- oder https://-URL sein.',
     webhookTo: 'Webhook → {{host}}',
     needsAction:
@@ -676,7 +694,7 @@ const deCommon: CommonSchema = {
     create: 'Automation anlegen',
     conflict: 'Der Name ist vergeben oder das Limit aktiver Automationen ist erreicht.',
     failed: 'Automation konnte nicht gespeichert werden.',
-    limitReached: 'Höchstens {{limit}} Automationen können gleichzeitig aktiv sein.',
+    limitReached: 'Höchstens {{limit}} KI-Automationen können gleichzeitig aktiv sein.',
     recentRuns: 'Letzte Ausführungen',
     noRuns: 'Bisher wurde nichts ausgelöst.',
     testRun: 'Testlauf',
@@ -691,7 +709,7 @@ const deCommon: CommonSchema = {
     },
     howTitle: 'So funktioniert es',
     howBody:
-      'Aktive Auslöser laufen bei der Klassifizierung mit, die jede neue Mail ohnehin bekommt — also kein zusätzlicher Modellaufruf. Ein Treffer führt die Aktionen zusätzlich zur Einstufung aus und ändert nie die Priorität einer Mail. Geprüft wird nur Mail, die nach dem Anlegen eintrifft; der Schattenmodus hält jeden Push zurück.',
+      'Feste Regeln werden ohne KI geprüft. KI-Auslöser laufen bei der Klassifizierung mit, die jede neue Mail ohnehin bekommt — also kein zusätzlicher Modellaufruf. Ein Treffer führt die Aktionen zusätzlich zur Einstufung aus und ändert nie die Priorität einer Mail. Geprüft wird nur Mail, die nach dem Anlegen eintrifft; der Schattenmodus hält jeden Push zurück.',
   },
   categories: {
     title: 'Kategorien',

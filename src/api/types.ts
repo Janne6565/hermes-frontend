@@ -401,13 +401,23 @@ export type AutomationAlert = 'none' | 'direct' | 'important';
 /** What one action of one run actually did. */
 export type ActionOutcome = 'delivered' | 'failed' | 'suppressed' | 'none';
 
-/** A natural-language trigger the classifier judges, and the actions it runs on a match. */
+/** Who decides on a match: the classifier from plain language, or fixed patterns without a model. */
+export type AutomationTriggerType = 'ai' | 'rule';
+
+/** A trigger and the actions it runs on a match. */
 export interface Automation {
   readonly id: string;
   readonly name: string;
-  readonly trigger: string;
+  readonly triggerType: AutomationTriggerType;
+  /** Plain-language trigger; `ai` only. */
+  readonly trigger?: string;
+  /** Globs over sender address and subject; `rule` only, all given ones must match. */
+  readonly senderPattern?: string;
+  readonly subjectPattern?: string;
   readonly alert: AutomationAlert;
   readonly webhookUrl?: string;
+  /** Whether the webhook also gets the snippet and attachments. */
+  readonly includeContent: boolean;
   readonly enabled: boolean;
   readonly fireCount: number;
   readonly lastFiredAt?: string;
@@ -427,28 +437,38 @@ export interface AutomationRun {
   readonly webhook: ActionOutcome;
   /** Why something failed or was held back, e.g. "webhook: HTTP 502; push held: quiet hours". */
   readonly detail?: string;
+  /** Present while a failed webhook will be tried again. */
+  readonly nextRetryAt?: string;
 }
 
 export interface AutomationOverview {
   readonly automations: readonly Automation[];
   readonly recentRuns: readonly AutomationRun[];
-  /** Enabled automations allowed at once — every trigger is prompt text on every mail. */
+  /** Enabled AI automations allowed at once — each is prompt text on every mail. Rules are free. */
   readonly limit: number;
 }
 
 export interface CreateAutomationRequest {
   readonly name: string;
+  readonly triggerType: AutomationTriggerType;
   readonly trigger: string;
+  readonly senderPattern: string;
+  readonly subjectPattern: string;
   readonly alert: AutomationAlert;
   /** Empty means no webhook. */
   readonly webhookUrl: string;
+  readonly includeContent: boolean;
 }
 
 /** Omitted fields are left alone; an empty `webhookUrl` removes the webhook. */
 export interface UpdateAutomationRequest {
   readonly name?: string;
+  readonly triggerType?: AutomationTriggerType;
   readonly trigger?: string;
+  readonly senderPattern?: string;
+  readonly subjectPattern?: string;
   readonly alert?: AutomationAlert;
   readonly webhookUrl?: string;
+  readonly includeContent?: boolean;
   readonly enabled?: boolean;
 }

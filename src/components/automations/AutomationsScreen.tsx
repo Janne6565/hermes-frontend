@@ -7,8 +7,15 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { formatDate, formatTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useAutomationsLogic } from './useAutomationsLogic';
-import type { ActionOutcome, Automation, AutomationAlert, AutomationRun } from '@/api/types';
+import type {
+  ActionOutcome,
+  Automation,
+  AutomationAlert,
+  AutomationRun,
+  AutomationTriggerType,
+} from '@/api/types';
 
+const TRIGGER_TYPES: readonly AutomationTriggerType[] = ['ai', 'rule'];
 const ALERTS: readonly AutomationAlert[] = ['none', 'direct', 'important'];
 
 const FIELD_LABEL = 'text-[10.5px] tracking-wider text-ink-fainter uppercase';
@@ -16,9 +23,10 @@ const FIELD =
   'border border-line bg-sunken px-2.5 py-2 text-[12px] text-ink-soft placeholder:text-ink-ghost focus:border-amber-line';
 
 /**
- * Natural-language triggers and what they do.
+ * Triggers and what they do.
  *
- * The classifier already reads every mail once; the enabled triggers ride along on that same turn
+ * Rule triggers match fixed patterns. For the others, the classifier already reads every mail once;
+ * the enabled triggers ride along on that same turn
  * and it answers with the ones that match. So the screen's promise is narrow and has to stay
  * honest: an automation adds a push or a webhook call on top of the triage — it never changes a
  * mail's priority, and it only sees mail that arrives after it was created.
@@ -134,23 +142,54 @@ export function AutomationsScreen() {
             />
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="automation-trigger" className={FIELD_LABEL}>
-              {t('automations.trigger')}
-            </label>
-            <textarea
-              id="automation-trigger"
-              value={state.form.trigger}
-              maxLength={300}
-              rows={3}
-              onChange={(event) => state.form.setTrigger(event.target.value)}
-              placeholder={t('automations.triggerPlaceholder')}
-              className={cn(FIELD, 'resize-y font-sans leading-relaxed')}
-            />
-            <p className="font-sans text-[11.5px] leading-relaxed text-ink-faint">
-              {t('automations.triggerHint')}
-            </p>
-          </div>
+          <SegmentedChoice
+            legend={t('automations.triggerType')}
+            name="automation-trigger-type"
+            options={TRIGGER_TYPES}
+            value={state.form.triggerType}
+            onChange={state.form.setTriggerType}
+            renderLabel={(option) => t(`automations.triggerTypeLabel.${option}`)}
+          />
+
+          {state.form.triggerType === 'ai' ? (
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="automation-trigger" className={FIELD_LABEL}>
+                {t('automations.trigger')}
+              </label>
+              <textarea
+                id="automation-trigger"
+                value={state.form.trigger}
+                maxLength={300}
+                rows={3}
+                onChange={(event) => state.form.setTrigger(event.target.value)}
+                placeholder={t('automations.triggerPlaceholder')}
+                className={cn(FIELD, 'resize-y font-sans leading-relaxed')}
+              />
+              <p className="font-sans text-[11.5px] leading-relaxed text-ink-faint">
+                {t('automations.triggerHint')}
+              </p>
+            </div>
+          ) : (
+            <>
+              <PatternField
+                id="automation-sender"
+                label={t('automations.senderPattern')}
+                value={state.form.senderPattern}
+                onChange={state.form.setSenderPattern}
+                placeholder="*@example.com"
+              />
+              <PatternField
+                id="automation-subject"
+                label={t('automations.subjectPattern')}
+                value={state.form.subjectPattern}
+                onChange={state.form.setSubjectPattern}
+                placeholder={t('automations.subjectPlaceholder')}
+              />
+              <p className="font-sans text-[11.5px] leading-relaxed text-ink-faint">
+                {t('automations.ruleHint')}
+              </p>
+            </>
+          )}
 
           <div className="flex flex-col gap-1.5">
             <SegmentedChoice
@@ -188,6 +227,18 @@ export function AutomationsScreen() {
               </p>
             )}
           </div>
+
+          {state.form.webhookUrl.trim() !== '' && (
+            <label className="flex cursor-pointer items-start gap-2 font-sans text-[12px] leading-relaxed text-ink-dim">
+              <input
+                type="checkbox"
+                checked={state.form.includeContent}
+                onChange={(event) => state.form.setIncludeContent(event.target.checked)}
+                className="mt-1 accent-amber"
+              />
+              {t('automations.includeContent')}
+            </label>
+          )}
 
           {state.form.alert === 'none' && state.form.webhookUrl.trim() === '' && (
             <p className="font-sans text-[11.5px] text-ink-faint">{t('automations.needsAction')}</p>
@@ -236,6 +287,43 @@ export function AutomationsScreen() {
   );
 }
 
+function PatternField({
+  id,
+  label,
+  value,
+  onChange,
+  placeholder,
+}: {
+  readonly id: string;
+  readonly label: string;
+  readonly value: string;
+  readonly onChange: (next: string) => void;
+  readonly placeholder: string;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className={FIELD_LABEL}>
+        {label}
+      </label>
+      <input
+        id={id}
+        value={value}
+        maxLength={200}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        className={FIELD}
+      />
+    </div>
+  );
+}
+
+/** What the row shows under the name: the plain-language trigger, or the patterns of a rule. */
+function triggerText(automation: Automation): string {
+  return automation.triggerType === 'ai'
+    ? (automation.trigger ?? '')
+    : [automation.senderPattern, automation.subjectPattern].filter(Boolean).join(' + ');
+}
+
 function AutomationRow({
   automation,
   selected,
@@ -270,8 +358,11 @@ function AutomationRow({
     >
       <td className="min-w-0 py-2.5 pr-4">
         <div className="truncate text-ink-soft">{automation.name}</div>
-        <div className="truncate font-sans text-[11.5px] text-ink-faint" title={automation.trigger}>
-          {automation.trigger}
+        <div
+          className="truncate font-sans text-[11.5px] text-ink-faint"
+          title={triggerText(automation)}
+        >
+          {triggerText(automation)}
         </div>
       </td>
       <td className="py-2.5 pr-4 max-md:hidden">
@@ -378,6 +469,11 @@ function RunRow({ run }: { readonly run: AutomationRun }) {
         <Outcome label={t('automations.push')} outcome={run.alert} />
         <Outcome label={t('automations.webhookShort')} outcome={run.webhook} />
         {run.detail && <span className="text-ink-ghost">{run.detail}</span>}
+        {run.nextRetryAt && (
+          <span className="text-ink-faint">
+            {t('automations.nextRetry', { time: formatTime(run.nextRetryAt, locale) })}
+          </span>
+        )}
       </div>
     </li>
   );
