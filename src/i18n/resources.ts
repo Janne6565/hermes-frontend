@@ -64,6 +64,15 @@ const enCommon = {
     notified: 'notified {{time}} → ntfy urgent',
     notPushed: 'not pushed',
     summary: 'Summary',
+    bodyView: 'Show as',
+    bodyViews: { html: 'HTML', text: 'Text' },
+    bodyTitle: 'Mail content',
+    bodyError: 'Could not load the mail content.',
+    bodyMissing:
+      'Only the excerpt is stored for this mail — Hermes keeps full bodies for mail received after the update.',
+    loadRemote: 'Load images',
+    remoteHint:
+      'Remote images are blocked until you load them: they tell the sender you opened the mail.',
   },
   digest: {
     title: 'Digest',
@@ -219,6 +228,7 @@ const enCommon = {
     ruleHint:
       '* stands for anything. Leave a field empty to accept any value; if both are filled, both must match.',
     includeContent: 'Also send the text excerpt and attachments',
+    includeBody: 'Also send the full mail body (plain text and HTML, as it arrived)',
     nextRetry: 'next try {{time}}',
     triggerPlaceholder: 'Any mail about AWS pricing, billing or cost changes',
     triggerHint:
@@ -512,6 +522,15 @@ const deCommon: CommonSchema = {
     notified: 'benachrichtigt {{time}} → ntfy urgent',
     notPushed: 'nicht gepusht',
     summary: 'Zusammenfassung',
+    bodyView: 'Anzeigen als',
+    bodyViews: { html: 'HTML', text: 'Text' },
+    bodyTitle: 'Mail-Inhalt',
+    bodyError: 'Der Mail-Inhalt konnte nicht geladen werden.',
+    bodyMissing:
+      'Für diese Mail ist nur der Auszug gespeichert — den kompletten Inhalt speichert Hermes für Mails, die nach dem Update ankommen.',
+    loadRemote: 'Bilder laden',
+    remoteHint:
+      'Externe Bilder bleiben blockiert, bis du sie lädst: sie verraten dem Absender, dass du die Mail geöffnet hast.',
   },
   digest: {
     title: 'Digest',
@@ -669,6 +688,7 @@ const deCommon: CommonSchema = {
     ruleHint:
       '* steht für beliebigen Text. Ein leeres Feld akzeptiert alles; sind beide ausgefüllt, müssen beide passen.',
     includeContent: 'Textauszug und Anhänge mitschicken',
+    includeBody: 'Kompletten Mail-Inhalt mitschicken (Text und HTML, so wie er ankam)',
     nextRetry: 'nächster Versuch {{time}}',
     triggerPlaceholder: 'Jede Mail zu AWS-Preisen, Abrechnung oder Kostenänderungen',
     triggerHint:

@@ -4,6 +4,7 @@ import { Button, EmptyState, PriorityBadge } from '@/components/ui';
 import { formatDateLong, formatTime } from '@/lib/format';
 import { useLanguage } from '@/hooks/useLanguage';
 import type { Message } from '@/api/types';
+import { MessageBody } from './MessageBody';
 
 /**
  * The reader pane from screen 01.
@@ -11,8 +12,7 @@ import type { Message } from '@/api/types';
  * It shows the classifier's verdict *above* the mail, which is deliberate: the point of the screen
  * is to let you judge whether the triage decision was right, not just to read the message.
  *
- * There is no message body here, and there cannot be. The backend stores a 500-character
- * plaintext snippet and nothing else — no HTML is ever fetched, stored or rendered.
+ * The full mail follows below the verdict, its HTML in a sandboxed frame (see {@link MessageBody}).
  */
 /**
  * A button label that disappears below `2xl`, leaving the icon.
@@ -133,11 +133,7 @@ export function Reader({
           )}
         </div>
 
-        {message.snippet && (
-          <div className="max-w-[62ch] font-sans text-[14.5px] leading-relaxed whitespace-pre-wrap text-ink-soft">
-            {message.snippet}
-          </div>
-        )}
+        <MessageBody key={message.id} messageId={message.id} snippet={message.snippet} />
 
         <div className="mt-auto flex flex-wrap gap-5 border-t border-line-dim pt-4 text-[11px] text-ink-fainter">
           <span>{t('inbox.readOnly')}</span>

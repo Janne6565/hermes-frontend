@@ -39,6 +39,14 @@ export interface Message {
   readonly tag?: string;
 }
 
+/** The full body of one mail. Both absent for mail stored before Hermes kept bodies. */
+export interface MessageBody {
+  /** The first text/plain part. */
+  readonly text?: string;
+  /** The first text/html part, verbatim and unsanitised — only ever render it sandboxed. */
+  readonly html?: string;
+}
+
 export interface Rule {
   readonly id: string;
   readonly type: RuleType;
@@ -418,6 +426,8 @@ export interface Automation {
   readonly webhookUrl?: string;
   /** Whether the webhook also gets the snippet and attachments. */
   readonly includeContent: boolean;
+  /** Whether the webhook also gets the full body, as `bodyText` and verbatim `bodyHtml`. */
+  readonly includeBody: boolean;
   readonly enabled: boolean;
   readonly fireCount: number;
   readonly lastFiredAt?: string;
@@ -458,6 +468,7 @@ export interface CreateAutomationRequest {
   /** Empty means no webhook. */
   readonly webhookUrl: string;
   readonly includeContent: boolean;
+  readonly includeBody: boolean;
 }
 
 /** Omitted fields are left alone; an empty `webhookUrl` removes the webhook. */
@@ -470,5 +481,6 @@ export interface UpdateAutomationRequest {
   readonly alert?: AutomationAlert;
   readonly webhookUrl?: string;
   readonly includeContent?: boolean;
+  readonly includeBody?: boolean;
   readonly enabled?: boolean;
 }

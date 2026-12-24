@@ -23,6 +23,7 @@ import type {
   GoogleAccount,
   Health,
   Message,
+  MessageBody,
   Priority,
   Rule,
   RuleDryRun,
@@ -156,6 +157,11 @@ export async function searchMessages(params: MessageSearchParams): Promise<Messa
 
 export async function fetchMessage(id: string): Promise<Message> {
   const { data } = await api.get<Message>(`/api/v1/messages/${id}`);
+  return data;
+}
+
+export async function fetchMessageBody(id: string): Promise<MessageBody> {
+  const { data } = await api.get<MessageBody>(`/api/v1/messages/${id}/body`);
   return data;
 }
 

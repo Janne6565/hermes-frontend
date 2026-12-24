@@ -32,6 +32,7 @@ export function useAutomationsLogic() {
   const [senderPattern, setSenderPattern] = useState('');
   const [subjectPattern, setSubjectPattern] = useState('');
   const [includeContent, setIncludeContent] = useState(false);
+  const [includeBody, setIncludeBody] = useState(false);
   const [alert, setAlert] = useState<AutomationAlert>('direct');
   const [webhookUrl, setWebhookUrl] = useState('');
   const [showFormatError, setShowFormatError] = useState(false);
@@ -60,6 +61,7 @@ export function useAutomationsLogic() {
     setSenderPattern('');
     setSubjectPattern('');
     setIncludeContent(false);
+    setIncludeBody(false);
     setAlert('direct');
     setWebhookUrl('');
     setShowFormatError(false);
@@ -78,6 +80,7 @@ export function useAutomationsLogic() {
     setSenderPattern(automation.senderPattern ?? '');
     setSubjectPattern(automation.subjectPattern ?? '');
     setIncludeContent(automation.includeContent);
+    setIncludeBody(automation.includeBody);
     setAlert(automation.alert);
     setWebhookUrl(automation.webhookUrl ?? '');
   };
@@ -98,6 +101,7 @@ export function useAutomationsLogic() {
       alert,
       webhookUrl: webhook,
       includeContent,
+      includeBody,
     };
     if (editingId) {
       update.mutate({ id: editingId, ...request }, { onSuccess: reset });
@@ -132,6 +136,8 @@ export function useAutomationsLogic() {
       setSubjectPattern,
       includeContent,
       setIncludeContent,
+      includeBody,
+      setIncludeBody,
       alert,
       setAlert,
       webhookUrl,

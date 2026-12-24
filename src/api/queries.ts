@@ -30,6 +30,7 @@ import {
   fetchGoogleAccount,
   fetchHealth,
   fetchMessage,
+  fetchMessageBody,
   fetchOpenHighPriority,
   fetchRules,
   fetchTodayDigest,
@@ -62,6 +63,7 @@ export const queryKeys = {
   ruleDryRun: (type: string, pattern: string) => ['rules', 'dry-run', type, pattern] as const,
   openHigh: ['messages', 'high', 'open'] as const,
   message: (id: string) => ['messages', id] as const,
+  messageBody: (id: string) => ['messages', id, 'body'] as const,
   messages: (params: MessageSearchParams) => ['messages', params] as const,
   rules: ['rules'] as const,
   categories: (days: number | undefined) => ['categories', days ?? 'default'] as const,
@@ -153,6 +155,15 @@ export function useOpenHighPriority() {
 
 export function useMessage(id: string) {
   return useQuery({ queryKey: queryKeys.message(id), queryFn: () => fetchMessage(id) });
+}
+
+/** A stored body never changes, so it is fetched once per message and kept. */
+export function useMessageBody(id: string) {
+  return useQuery({
+    queryKey: queryKeys.messageBody(id),
+    queryFn: () => fetchMessageBody(id),
+    staleTime: Number.POSITIVE_INFINITY,
+  });
 }
 
 export function useMessageSearch(params: MessageSearchParams, enabled = true) {

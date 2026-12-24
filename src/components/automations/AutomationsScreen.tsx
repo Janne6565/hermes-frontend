@@ -229,15 +229,26 @@ export function AutomationsScreen() {
           </div>
 
           {state.form.webhookUrl.trim() !== '' && (
-            <label className="flex cursor-pointer items-start gap-2 font-sans text-[12px] leading-relaxed text-ink-dim">
-              <input
-                type="checkbox"
-                checked={state.form.includeContent}
-                onChange={(event) => state.form.setIncludeContent(event.target.checked)}
-                className="mt-1 accent-amber"
-              />
-              {t('automations.includeContent')}
-            </label>
+            <div className="flex flex-col gap-1.5">
+              <label className="flex cursor-pointer items-start gap-2 font-sans text-[12px] leading-relaxed text-ink-dim">
+                <input
+                  type="checkbox"
+                  checked={state.form.includeContent}
+                  onChange={(event) => state.form.setIncludeContent(event.target.checked)}
+                  className="mt-1 accent-amber"
+                />
+                {t('automations.includeContent')}
+              </label>
+              <label className="flex cursor-pointer items-start gap-2 font-sans text-[12px] leading-relaxed text-ink-dim">
+                <input
+                  type="checkbox"
+                  checked={state.form.includeBody}
+                  onChange={(event) => state.form.setIncludeBody(event.target.checked)}
+                  className="mt-1 accent-amber"
+                />
+                {t('automations.includeBody')}
+              </label>
+            </div>
           )}
 
           {state.form.alert === 'none' && state.form.webhookUrl.trim() === '' && (
